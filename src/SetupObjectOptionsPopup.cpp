@@ -1,3 +1,4 @@
+
 #include <Geode/Geode.hpp>
 #include <Geode/modify/SetupObjectOptionsPopup.hpp>
 #include <Geode/utils/NodeIDs.hpp>
@@ -9,11 +10,15 @@ $register_ids(SetupObjectOptionsPopup) {
     int labelOffset = 2;
     int menuOffset = 0;
 
-    bool show_reverse = m_gameObject && m_gameObject->m_classType == GameObjectClassType::Effect && m_gameObject->canReverse();
+    bool show_reverse = m_gameObject &&
+        m_gameObject->m_classType == GameObjectClassType::Effect &&
+        m_gameObject->canReverse();
 
     setIDSafe<CCLabelBMFont>(this, 0, "title-label");
+
     if (auto mainLayer = setIDSafe<CCLayer>(this, 0, "main-layer")) {
         setIDSafe<CCScale9Sprite>(mainLayer, 0, "background");
+
         setIDs(
             mainLayer,
             &labelOffset,
@@ -25,7 +30,9 @@ $register_ids(SetupObjectOptionsPopup) {
             "dont-boosty-label",
             "dont-boostx-label"
         );
-        if(m_effectObject) setIDs(mainLayer, &labelOffset, "single-ptouch-label");
+
+        if (m_effectObject)
+            setIDs(mainLayer, &labelOffset, "single-ptouch-label");
 
         setIDs(
             mainLayer,
@@ -38,7 +45,9 @@ $register_ids(SetupObjectOptionsPopup) {
             "extrasticky-label",
             "extended-collision-label"
         );
-        if(m_effectObject) setIDs(mainLayer, &labelOffset, "center-effect-label");
+
+        if (m_effectObject)
+            setIDs(mainLayer, &labelOffset, "center-effect-label");
 
         setIDs(
             mainLayer,
@@ -51,9 +60,11 @@ $register_ids(SetupObjectOptionsPopup) {
             "scalestick-label",
             "no-audio-scale-label"
         );
-        if(show_reverse) setIDs(mainLayer, &labelOffset, "reverse-label");
 
-        if(auto mainMenu = setIDSafe<CCMenu>(mainLayer, 0, "main-menu")){
+        if (show_reverse)
+            setIDs(mainLayer, &labelOffset, "reverse-label");
+
+        if (auto mainMenu = setIDSafe<CCMenu>(mainLayer, 0, "main-menu")) {
             setIDs(
                 mainMenu,
                 &menuOffset,
@@ -67,7 +78,9 @@ $register_ids(SetupObjectOptionsPopup) {
                 "dont-boosty-toggle",
                 "dont-boostx-toggle"
             );
-            if(m_effectObject) setIDs(mainMenu, &menuOffset, "single-ptouch-toggle");
+
+            if (m_effectObject)
+                setIDs(mainMenu, &menuOffset, "single-ptouch-toggle");
 
             setIDs(
                 mainMenu,
@@ -80,7 +93,9 @@ $register_ids(SetupObjectOptionsPopup) {
                 "extrasticky-toggle",
                 "extended-collision-toggle"
             );
-            if(m_effectObject) setIDs(mainMenu, &menuOffset, "center-effect-toggle");
+
+            if (m_effectObject)
+                setIDs(mainMenu, &menuOffset, "center-effect-toggle");
 
             setIDs(
                 mainMenu,
@@ -93,24 +108,34 @@ $register_ids(SetupObjectOptionsPopup) {
                 "scalestick-toggle",
                 "no-audio-scale-toggle"
             );
-            if(show_reverse) setIDs(mainMenu, &menuOffset, "reverse-toggle");
+
+            if (show_reverse)
+                setIDs(mainMenu, &menuOffset, "reverse-toggle");
+        }
+    }
+}
+
+struct SetupObjectOptionsPopupIDs :
+    Modify<SetupObjectOptionsPopupIDs, SetupObjectOptionsPopup> {
+
+    static void onModify(auto& self) {
+        if (!self.setHookPriority(
+            "SetupObjectOptionsPopup::init",
+            GEODE_ID_PRIORITY
+        )) {
+            log::warn(
+                "Failed to set SetupObjectOptionsPopup::init hook priority, "
+                "node IDs may not work properly"
+            );
         }
     }
 
-};
+    bool init(GameObject* p0, CCArray* p1, SetGroupIDLayer* p2) {
+        if (!SetupObjectOptionsPopup::init(p0, p1, p2))
+            return false;
 
-struct SetupObjectOptionsPopupIDs : Modify<SetupObjectOptionsPopupIDs, SetupObjectOptionsPopup> {
-	static void onModify(auto& self) {
-		if (!self.setHookPriority("SetupObjectOptionsPopup::init", GEODE_ID_PRIORITY)) {
-			log::warn("Failed to set SetupObjectOptionsPopup::init hook priority, node IDs may not work properly");
-		}
-	}
+        NodeIDs::get()->provide(this);
 
-	bool init(GameObject* p0, CCArray* p1) {
-		if (!SetupObjectOptionsPopup::init(p0, p1)) return false;
-
-		NodeIDs::get()->provide(this);
-
-		return true;
-	}
+        return true;
+    }
 };
